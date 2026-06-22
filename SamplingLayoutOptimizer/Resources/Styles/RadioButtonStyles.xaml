@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 単一選択用ラジオボタンの見た目定義 -->
+    <Style TargetType="RadioButton">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="RadioBorder"
+                                Width="16"
+                                Height="16"
+                                CornerRadius="8"
+                                Background="#F8FAFC"
+                                BorderBrush="#9AA6B6"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <Ellipse x:Name="RadioDot"
+                                     Width="8"
+                                     Height="8"
+                                     Fill="#FFFFFF"
+                                     Visibility="Collapsed"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                        </Border>
+                        <ContentPresenter Margin="6,0,0,0"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RadioBorder" Property="Background" Value="#EEF3FA" />
+                            <Setter TargetName="RadioBorder" Property="BorderBrush" Value="#8FA0B5" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="RadioBorder" Property="Background" Value="#0F6CBD" />
+                            <Setter TargetName="RadioBorder" Property="BorderBrush" Value="#0D5FA7" />
+                            <Setter TargetName="RadioDot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="RadioBorder" Property="Background" Value="#EEF2F6" />
+                            <Setter TargetName="RadioBorder" Property="BorderBrush" Value="#CFD8E4" />
+                            <Setter Property="Foreground" Value="#8A98AA" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

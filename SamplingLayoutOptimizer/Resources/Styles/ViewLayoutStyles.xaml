@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Zernike 条件選択行の表示テンプレート -->
+    <DataTemplate x:Key="ZernikeSelectorsTemplate">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="4" />
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Elapsed Time[sec]" VerticalAlignment="Center" TextAlignment="Right" FontWeight="Normal" />
+            <ComboBox Grid.Row="0" Grid.Column="2"
+                      Width="110"
+                      ItemsSource="{Binding ElapsedTimeOptions}"
+                      SelectedItem="{Binding SelectedElapsedTime}"
+                      FontWeight="Normal"
+                      Margin="0" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- テンプレートを配置するホストの共通配置設定 -->
+    <Style x:Key="ZernikeSelectorsHostStyle" TargetType="ContentControl">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Content" Value="{Binding}" />
+        <Setter Property="ContentTemplate" Value="{StaticResource ZernikeSelectorsTemplate}" />
+    </Style>
+</ResourceDictionary>

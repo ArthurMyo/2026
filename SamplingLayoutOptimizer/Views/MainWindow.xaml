@@ -1,0 +1,516 @@
+﻿<Window x:Class="SamplingLayoutOptimizer.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        Title="Sampling Optimizer"
+        Width="1100" Height="700">
+
+    <Grid>
+        <!-- Row -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 🟦 MenuBar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="Open File" Command="{Binding OpenFileCommand}" />
+                <MenuItem Header="Save File" Command="{Binding SaveFileCommand}" />
+                <Separator />
+                <MenuItem Header="_Exit" Command="{Binding ExitCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="About" />
+            </MenuItem>
+        </Menu>
+        <Separator Grid.Row="2" Margin="0,10"/>
+
+        <!-- 🟦 Header -->
+        <Grid Grid.Row="1">
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="10">
+
+                <ToggleButton Content="Optimize"
+                              Width="100" Margin="10,0,0,0"
+                              IsChecked="{Binding IsOptimize}"/>
+
+                <ToggleButton Content="Evaluate"
+                              Width="100" Margin="10,0,0,0"
+                              IsChecked="{Binding IsEvaluate}" />
+                
+                <Separator Margin="10,5"/>
+
+                <!-- ========================= -->
+                <!-- 実行ボタン -->
+                <!-- ========================= -->
+
+
+                <Button Command="{Binding StartCalculationCommand}"
+                        IsEnabled="{Binding IsStartCalculationEnabled}"
+                        Style="{StaticResource PrimaryActionButtonStyle}" Width="200" Margin="2">
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE768;" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Start Calculation" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- 🟦 Body -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 🟩 LeftPanel -->
+            <Border Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- ========================= -->
+                    <!-- ■ 基本設定（ショット） -->
+                    <!-- ========================= -->
+                    <Expander Header="Basic Settings (Shot)"
+                              Grid.Row="0"    
+                              IsExpanded="True"
+                              Margin="0,10,0,0">
+                        <Grid Margin="5">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Shot Width" Grid.Row="0"/>
+                            <TextBox Text="{Binding ShotWidth, Mode=TwoWay}"
+                                Margin="0,0,0,5" Grid.Row="1"/>
+
+                            <TextBlock Text="Shot Height" Grid.Row="2"/>
+                            <TextBox Text="{Binding ShotHeight, Mode=TwoWay}" Margin="0,0,0,5" Grid.Row="3"/>
+                        </Grid>
+                    </Expander>
+
+                    <!-- ========================= -->
+                    <!-- ■ 詳細設定（補正モデル） -->
+                    <!-- ========================= -->
+                    <Expander Header="Advanced Settings (Correction Model)"
+                              Grid.Row="1"
+                              IsExpanded="{Binding IsModelExpanded}"
+                              Margin="0,5,0,0">
+                        <Grid Margin="5">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Correction Model"/>
+                            <ComboBox Grid.Row="1"
+                                      ItemsSource="{Binding CorrectionModels}"
+                                      SelectedItem="{Binding SelectedCorrectionModel, Mode=TwoWay}"
+                                      Width="180"
+                                      Margin="0,6,0,5">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="2">
+                                            <Image Source="{Binding Icon}"
+                                                   Width="44" Height="20"
+                                                   Stretch="Uniform"
+                                                   Margin="0,0,8,0"/>
+                                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </Grid>
+                    </Expander>
+
+                    <!-- ========================= -->
+                    <!-- ■ 計測点（主役） -->
+                    <!-- ========================= -->
+                    <Expander Header="Measurement Points" 
+                              Grid.Row="2"
+                              IsExpanded="{Binding IsMeasurementPointsExpanded}" 
+                              Margin="0,10,0,0">
+                        <Grid Margin="5">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- 点数 -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Total : " Width="80" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding TotalPointCount}"/>
+                            
+
+                            <!-- 選択点 -->
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Selected : " Width="80" HorizontalAlignment="Right"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedPointCount}"/>
+
+                            <Grid Grid.Row="2" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- スクロール -->
+                                <DataGrid Grid.Row="0" Grid.Column="0"
+                                          Margin="0,5,8,0"
+                                          IsReadOnly="False"
+                                          CanUserAddRows="False"
+                                          CanUserDeleteRows="True"
+                                          VerticalAlignment="Stretch"
+                                          HeadersVisibility="Column"
+                                          ItemsSource="{Binding MeasurementPoints}"
+                                          MaxHeight="360"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                          ScrollViewer.CanContentScroll="True"
+                                          VirtualizingStackPanel.IsVirtualizing="True"
+                                          VirtualizingStackPanel.VirtualizationMode="Recycling">
+                                    <DataGrid.Resources>
+                                        <Style x:Key="CenterAlignedTextCellStyle" TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                        <Style x:Key="RightAlignedTextCellStyle" TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Right" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                        <Style x:Key="ReadOnlyIdCellStyle" TargetType="DataGridCell">
+                                            <Setter Property="Background" Value="{StaticResource GraySurfaceBrush}" />
+                                            <Setter Property="BorderBrush" Value="#E1E8F1" />
+                                            <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                            <Setter Property="Foreground" Value="#223244" />
+                                        </Style>
+                                        <Style x:Key="CenteredCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Setter Property="HorizontalAlignment" Value="Center" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                        <Style x:Key="MeasurementPointRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                            <Setter Property="Tag" Value="{Binding DataContext, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                                            <Setter Property="ContextMenu">
+                                                <Setter.Value>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Delete Row"
+                                                                      Command="{Binding PlacementTarget.Tag.DeleteMeasurementPointCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                      CommandParameter="{Binding}" />
+                                                    </ContextMenu>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </DataGrid.Resources>
+                                    <DataGrid.RowStyle>
+                                        <StaticResource ResourceKey="MeasurementPointRowStyle" />
+                                    </DataGrid.RowStyle>
+                                    <DataGrid.Columns>
+                                                <DataGridTextColumn Header="ID"
+                                                                    Binding="{Binding DisplayId}"
+                                                                    IsReadOnly="True"
+                                                                    ElementStyle="{StaticResource CenterAlignedTextCellStyle}"
+                                                                    CellStyle="{StaticResource ReadOnlyIdCellStyle}" />
+                                                <DataGridTextColumn Header="X [mm]" Binding="{Binding Xmm, StringFormat=F6, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" ElementStyle="{StaticResource RightAlignedTextCellStyle}" />
+                                                <DataGridTextColumn Header="Y [mm]" Binding="{Binding Ymm, StringFormat=F6, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" ElementStyle="{StaticResource RightAlignedTextCellStyle}" />
+                                                <DataGridTemplateColumn Header="Fixed" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsFixed, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Style="{StaticResource CenteredCheckBoxStyle}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="Eval" Width="50">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox IsChecked="{Binding IsEvaluationPoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              Style="{StaticResource CenteredCheckBoxStyle}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <Border Grid.Column="1"
+                                        Padding="10"
+                                        BorderBrush="#9AA9BC"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Background="#FFFFFF"
+                                        VerticalAlignment="Top">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0"
+                                                        Orientation="Horizontal"
+                                                        Margin="0,0,0,8"
+                                                        VerticalAlignment="Center">
+                                            <TextBlock Text="Field Layout"
+                                                           Foreground="#223244"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            <TextBlock Text="?"
+                                                           Width="20"
+                                                           Height="20"
+                                                           Margin="8,0,0,0"
+                                                           TextAlignment="Center"
+                                                           VerticalAlignment="Center"
+                                                           FontWeight="Bold"
+                                                           FontSize="13"
+                                                           Foreground="#223244"
+                                                           Cursor="Hand"
+                                                           ToolTipService.Placement="Bottom"
+                                                           ToolTipService.InitialShowDelay="0"
+                                                           ToolTipService.ShowDuration="60000"
+                                                           ToolTip="Left click: toggle Eval / Right click: toggle Fixed (both can be ON)" />
+                                        </StackPanel>
+
+                                        <Viewbox Grid.Row="1" Stretch="Uniform">
+                                            <Canvas Width="460" Height="460" >
+                                                <Rectangle Width="420" Height="420"
+                                                               Canvas.Left="20" Canvas.Top="20"
+                                                               Fill="#D5E9F7"
+                                                               Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <Line X1="230" Y1="20" X2="230" Y2="440" Stroke="#C3CFDD" StrokeThickness="1" />
+                                                <Line X1="20" Y1="230" X2="440" Y2="230" Stroke="#C3CFDD" StrokeThickness="1" />
+
+                                                <Line X1="20" Y1="440" X2="20" Y2="446" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <Line X1="230" Y1="440" X2="230" Y2="446" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <Line X1="440" Y1="440" X2="440" Y2="446" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <TextBlock Text="-12.75" Foreground="#5C6E84" FontSize="9" Canvas.Left="4" Canvas.Top="447" />
+                                                <TextBlock Text="0" Foreground="#5C6E84" FontSize="9" Canvas.Left="227" Canvas.Top="447" />
+                                                <TextBlock Text="12.75" Foreground="#5C6E84" FontSize="9" Canvas.Left="420" Canvas.Top="447" />
+
+                                                <Line X1="14" Y1="20" X2="20" Y2="20" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <Line X1="14" Y1="230" X2="20" Y2="230" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <Line X1="14" Y1="440" X2="20" Y2="440" Stroke="#9AA9BC" StrokeThickness="1" />
+                                                <TextBlock Text="17.75" Foreground="#5C6E84" FontSize="9" Canvas.Left="-2" Canvas.Top="14" />
+                                                <TextBlock Text="0" Foreground="#5C6E84" FontSize="9" Canvas.Left="7" Canvas.Top="224" />
+                                                <TextBlock Text="-17.75" Foreground="#5C6E84" FontSize="9" Canvas.Left="-7" Canvas.Top="434" />
+
+                                                <TextBlock Text="Y+" Foreground="#5C6E84" Canvas.Left="445" Canvas.Top="22" />
+                                                <TextBlock Text="Y-" Foreground="#5C6E84" Canvas.Left="445" Canvas.Top="428" />
+                                                <TextBlock Text="X-" Foreground="#5C6E84" Canvas.Left="22" Canvas.Top="445" />
+                                                <TextBlock Text="X+" Foreground="#5C6E84" Canvas.Left="428" Canvas.Top="445" />
+
+                                                <ItemsControl ItemsSource="{Binding MeasurementPoints}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <Canvas Canvas.Left="20" Canvas.Top="20" Width="420" Height="420" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+
+                                                    <ItemsControl.ItemContainerStyle>
+                                                        <Style>
+                                                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                                        </Style>
+                                                    </ItemsControl.ItemContainerStyle>
+
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid>
+                                                                <Grid.ToolTip>
+                                                                    <ToolTip>
+                                                                        <StackPanel>
+                                                                            <TextBlock Text="{Binding PointId, StringFormat=Point ID: {0}}" />
+                                                                            <TextBlock Text="{Binding Xmm, StringFormat=X [mm]: {0:F6}}" />
+                                                                            <TextBlock Text="{Binding Ymm, StringFormat=Y [mm]: {0:F6}}" />
+                                                                        </StackPanel>
+                                                                    </ToolTip>
+                                                                </Grid.ToolTip>
+                                                                <Ellipse Width="24"
+                                                                             Height="24"
+                                                                             Fill="Transparent">
+                                                                    <Ellipse.InputBindings>
+                                                                        <MouseBinding Gesture="LeftClick"
+                                                                                          Command="{Binding DataContext.SelectPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                          CommandParameter="{Binding}"/>
+                                                                        <MouseBinding Gesture="RightClick"
+                                                                                          Command="{Binding DataContext.ToggleFixedPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                          CommandParameter="{Binding}"/>
+                                                                    </Ellipse.InputBindings>
+                                                                </Ellipse>
+                                                                <Ellipse Width="14" Height="14"
+                                                                             Fill="{Binding Color}"
+                                                                             Stroke="{Binding MarkerStrokeBrush}"
+                                                                             StrokeThickness="{Binding MarkerStrokeThickness}"
+                                                                             HorizontalAlignment="Center"
+                                                                             VerticalAlignment="Center">
+                                                                    <Ellipse.InputBindings>
+                                                                        <MouseBinding Gesture="LeftClick"
+                                                                                          Command="{Binding DataContext.SelectPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                          CommandParameter="{Binding}"/>
+                                                                        <MouseBinding Gesture="RightClick"
+                                                                                          Command="{Binding DataContext.ToggleFixedPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                          CommandParameter="{Binding}"/>
+                                                                    </Ellipse.InputBindings>
+                                                                </Ellipse>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Canvas>
+                                        </Viewbox>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Expander>
+                </Grid>
+            </Border>
+
+            <!-- 🟪 RightPanel -->
+            <Grid Grid.Column="1" Margin="10">
+                <Grid.RowDefinitions>
+                    <!-- グラフ、上下を 50% / 50% にする -->
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- グラフエリア -->
+                <Border Grid.Row="0" Margin="5"
+                        Padding="8"
+                        BorderBrush="#9AA9BC"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Background="#FFFFFF"
+                        VerticalAlignment="Stretch">
+                    <lvc:CartesianChart Series="{Binding MeasurementChartSeries}"
+                                        LegendLocation="None"
+                                        DataClick="CartesianChart_DataClick"
+                                        Zoom="Xy"
+                                        DisableAnimations="True"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch">
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis Title="MeasPoint"
+                                      Labels="{Binding MeasurementChartLabels}"
+                                      LabelFormatter="{Binding MeasurementChartXFormatter}"
+                                      LabelsRotation="0" />
+                        </lvc:CartesianChart.AxisX>
+
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis Title="Estimated Error"
+                                      LabelFormatter="{Binding MeasurementChartYFormatter}" />
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+                </Border>
+
+                <!-- ヒートマップ + 点 -->
+                <Grid Grid.Row="1" Margin="5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140"/>  <!-- 情報パネル -->
+                        <ColumnDefinition Width="*"/>    <!-- ヒートマップ -->
+                        <ColumnDefinition Width="70"/>   <!-- カラーバー -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 情報パネル（赤い四角 + 選択マーカーの数値） -->
+                    <Border Grid.Column="0" Padding="8" VerticalAlignment="Top" Background="Transparent">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="28" Height="28" Background="Red" CornerRadius="4" />
+                                <TextBlock Text=" " Width="8"/>
+                                <TextBlock Text="Selected" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                            </StackPanel>
+
+                            <Border Margin="0,8,0,0" Padding="6" Background="#FFF" BorderBrush="#E1E8F1" BorderThickness="1" CornerRadius="4">
+                                <TextBlock Text="{Binding SelectedMarkerText}" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- ヒートマップ表示領域（FieldCanvas） -->
+                    <Grid Grid.Column="1" ClipToBounds="True">
+                        <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Canvas Width="460" Height="460">
+                                <!-- 最背面: ヒートマップ -->
+                                <Image Source="{Binding HeatmapImage}"
+                                       Width="420"
+                                       Height="420"
+                                       Canvas.Left="20"
+                                       Canvas.Top="20"
+                                       Stretch="Fill" />
+
+                                <Rectangle Width="420" Height="420"
+                                           Canvas.Left="20" Canvas.Top="20"
+                                           Fill="Transparent"
+                                           Stroke="#9AA9BC" StrokeThickness="1" />
+                                <Line X1="230" Y1="20" X2="230" Y2="440" Stroke="#C3CFDD" StrokeThickness="1" />
+                                <Line X1="20" Y1="230" X2="440" Y2="230" Stroke="#C3CFDD" StrokeThickness="1" />
+
+                                <ItemsControl ItemsSource="{Binding MeasurementPoints}"
+                                              Canvas.Left="20"
+                                              Canvas.Top="20">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Canvas Width="420" Height="420" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style>
+                                            <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                            <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                        </Style>
+                                    </ItemsControl.ItemContainerStyle>
+
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Ellipse Width="8" Height="8"
+                                                     Fill="{Binding Color}">
+                                                <Ellipse.InputBindings>
+                                                    <MouseBinding Gesture="LeftClick"
+                                                                  Command="{Binding DataContext.SelectPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}"/>
+                                                </Ellipse.InputBindings>
+                                            </Ellipse>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+
+                    <!-- カラーバー -->
+                    <StackPanel Grid.Column="2"
+                                Margin="12,6,0,6"
+                                VerticalAlignment="Stretch">
+                        <TextBlock Text="Max" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                        <Border Width="22" VerticalAlignment="Stretch" HorizontalAlignment="Center" BorderBrush="#8EA0B8" BorderThickness="1" CornerRadius="2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                                    <GradientStop Color="#FF0000" Offset="0" />
+                                    <GradientStop Color="#FFFF00" Offset="0.5" />
+                                    <GradientStop Color="#0000FF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <TextBlock Text="Min" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
